@@ -1,13 +1,16 @@
 package blockchain
 
-import "github.com/mazezen/bitcoin-go/core"
+import (
+	"github.com/mazezen/bitcoin-go/core"
+	"github.com/shopspring/decimal"
+)
 
 // GetBalance
 // https://developer.bitcoin.org/reference/rpc/getbalance.html
-func GetBalance() (float64, error) {
-	var reply float64
+func GetBalance() (decimal.Decimal, error) {
+	var reply decimal.Decimal
 	if err := core.Call("getbalance", nil, &reply); err != nil {
-		return 0, nil
+		return decimal.Zero, nil
 	}
 	return reply, nil
 }

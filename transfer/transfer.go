@@ -1,6 +1,10 @@
 package transfer
 
-import "github.com/mazezen/bitcoin-go/core"
+import (
+	"github.com/mazezen/bitcoin-go/core"
+
+	"github.com/shopspring/decimal"
+)
 
 // TxInput 交易输入
 type TxInput struct {
@@ -10,9 +14,9 @@ type TxInput struct {
 
 // FundRawTxResult 选币与找零返回结果
 type FundRawTxResult struct {
-	Hex       string  `json:"hex"`
-	Fee       float64 `json:"fee"`
-	ChangePos int     `json:"changepos"`
+	Hex       string          `json:"hex"`
+	Fee       decimal.Decimal `json:"fee"`
+	ChangePos int             `json:"changepos"`
 }
 
 // SignRawTxResult 签名返回结果
@@ -23,7 +27,7 @@ type SignRawTxResult struct {
 
 // 1. CreateRawTransaction 创建未选币的原始交易
 // https://developer.bitcoin.org/reference/rpc/createrawtransaction.html
-func CreateRawTransaction(inputs []TxInput, outputs map[string]float64) (string, error) {
+func CreateRawTransaction(inputs []TxInput, outputs map[string]decimal.Decimal) (string, error) {
 	if inputs == nil {
 		inputs = []TxInput{}
 	}
@@ -61,12 +65,12 @@ func SendRawTransaction(signedHex string) (string, error) {
 }
 
 type utxoItem struct {
-	Txid          string  `json:"txid"`
-	Vout          uint32  `json:"vout"`
-	Address       string  `json:"address"`
-	Amount        float64 `json:"amount"`
-	Confirmations int64   `json:"confirmations"`
-	Spendable     bool    `json:"spendable"`
+	Txid          string          `json:"txid"`
+	Vout          uint32          `json:"vout"`
+	Address       string          `json:"address"`
+	Amount        decimal.Decimal `json:"amount"`
+	Confirmations int64           `json:"confirmations"`
+	Spendable     bool            `json:"spendable"`
 }
 
 // ListunSpent

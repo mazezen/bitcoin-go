@@ -7,6 +7,8 @@ import (
 
 	"github.com/mazezen/bitcoin-go/core"
 	"github.com/mazezen/bitcoin-go/respond"
+
+	"github.com/shopspring/decimal"
 )
 
 // DecoderRawTransaction
@@ -41,12 +43,12 @@ type TxTransferSummary struct {
 	IsCoinbase    bool
 	Inputs        []AddressAmount // 转出方列表（花费的 UTXO）
 	Outputs       []AddressAmount // 转入方列表（新生成的 UTXO）
-	Fee           float64         // 矿工费（BTC）
+	Fee           decimal.Decimal // 矿工费（BTC）
 }
 
 type AddressAmount struct {
 	Address string
-	Amount  float64
+	Amount  decimal.Decimal
 }
 
 func ParseTransaction(txid string) (*TxTransferSummary, error) {
@@ -61,8 +63,8 @@ func ParseTransaction(txid string) (*TxTransferSummary, error) {
 		Confirmations: tx.Confirmations,
 	}
 
-	var totalIn float64
-	var totalOut float64
+	totalIn := decimal.Zero
+	totalOut := decimal.Zero
 
 	// 2. 解析转出方（遍历 Vin，反查上一笔交易的 Vout）
 	// 判断是否为挖矿奖励交易（Coinbase 没有转出方地址）
@@ -80,7 +82,7 @@ func ParseTransaction(txid string) (*TxTransferSummary, error) {
 
 		if int(vin.Vout) < len(prevTx.Vout) {
 			prevOut := prevTx.Vout[vin.Vout]
-			totalIn += prevOut.Value
+			totalIn = totalIn.Add(prevOut.Value)
 
 			addrs := prevOut.ScriptPubKey.ExtractAddresses()
 			addrStr := "未知/非标准脚本"
@@ -97,7 +99,7 @@ func ParseTransaction(txid string) (*TxTransferSummary, error) {
 
 	// 3. 解析转入方（直接读取当前交易的 Vout）
 	for _, vout := range tx.Vout {
-		totalOut += vout.Value
+		totalOut = totalOut.Add(vout.Value)
 
 		// 跳过 OP_RETURN 等无金额的数据载体输出
 		if vout.ScriptPubKey.Type == "nulldata" {
@@ -117,8 +119,8 @@ func ParseTransaction(txid string) (*TxTransferSummary, error) {
 	}
 
 	// 4. 计算矿工费（非 Coinbase 交易：总输入 - 总输出 = 手续费）
-	if !summary.IsCoinbase && totalIn >= totalOut {
-		summary.Fee = totalIn - totalOut
+	if !summary.IsCoinbase && totalIn.GreaterThanOrEqual(totalOut) {
+		summary.Fee = totalIn.Sub(totalOut)
 	}
 
 	return summary, nil

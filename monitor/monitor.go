@@ -10,6 +10,8 @@ import (
 	"github.com/go-zeromq/zmq4"
 	"github.com/mazezen/bitcoin-go/blockchain"
 	"github.com/mazezen/bitcoin-go/transaction"
+
+	"github.com/shopspring/decimal"
 )
 
 // 1. 监听未确认交易（交易刚进入内存池 Mempool 时触发）
@@ -54,14 +56,14 @@ func WatchUnconfirmedTx(ctx context.Context) {
 
 			fmt.Println("  --- 转出 (From) ---")
 			for _, in := range summary.Inputs {
-				fmt.Printf("  地址: %s | 金额: %.8f BTC\n", in.Address, in.Amount)
+				fmt.Printf("  地址: %s | 金额: %s BTC\n", in.Address, in.Amount.StringFixed(8))
 			}
 
 			fmt.Println("  --- 转入 (To) ---")
 			for _, out := range summary.Outputs {
-				fmt.Printf("  地址: %s | 金额: %.8f BTC\n", out.Address, out.Amount)
+				fmt.Printf("  地址: %s | 金额: %s BTC\n", out.Address, out.Amount.StringFixed(8))
 			}
-			fmt.Printf("  --- 矿工费: %.8f BTC ---\n", summary.Fee)
+			fmt.Printf("  --- 矿工费: %s BTC ---\n", summary.Fee.StringFixed(8))
 		}
 	}
 }
@@ -104,8 +106,8 @@ func WatchConfirmedTx(ctx context.Context) {
 			for idx, tx := range block.Tx {
 				fmt.Printf("\n--- 交易 [%d/%d] TxID: %s ---\n", idx+1, len(block.Tx), tx.Txid)
 
-				var totalIn float64
-				var totalOut float64
+				totalIn := decimal.Zero
+				totalOut := decimal.Zero
 				isCoinbase := false
 
 				// 3. 解析转出方 (Vin)
@@ -127,21 +129,21 @@ func WatchConfirmedTx(ctx context.Context) {
 
 					if int(vin.Vout) < len(prevTx.Vout) {
 						prevOut := prevTx.Vout[vin.Vout]
-						totalIn += prevOut.Value
+						totalIn = totalIn.Add(prevOut.Value)
 
 						addrs := prevOut.ScriptPubKey.ExtractAddresses()
 						addrStr := "未知/非标准脚本"
 						if len(addrs) > 0 {
 							addrStr = strings.Join(addrs, ",")
 						}
-						fmt.Printf("    -> 地址: %s | 金额: %.8f BTC\n", addrStr, prevOut.Value)
+						fmt.Printf("    -> 地址: %s | 金额: %s BTC\n", addrStr, prevOut.Value.StringFixed(8))
 					}
 				}
 
 				// 4. 解析转入方 (Vout)
 				fmt.Println("  [转入方 To]:")
 				for _, vout := range tx.Vout {
-					totalOut += vout.Value
+					totalOut = totalOut.Add(vout.Value)
 
 					// 跳过 OP_RETURN 等无金额的数据输出
 					if vout.ScriptPubKey.Type == "nulldata" {
@@ -153,18 +155,18 @@ func WatchConfirmedTx(ctx context.Context) {
 					if len(addrs) > 0 {
 						addrStr = strings.Join(addrs, ",")
 					}
-					fmt.Printf("    -> 地址: %s | 金额: %.8f BTC\n", addrStr, vout.Value)
+					fmt.Printf("    -> 地址: %s | 金额: %s BTC\n", addrStr, vout.Value.StringFixed(8))
 				}
 
 				// 5. 计算并打印矿工费
 				if isCoinbase {
-					fmt.Printf("  [矿工费 Fee]: 0.00000000 BTC (区块总奖励+手续费收入: %.8f BTC)\n", totalOut)
+					fmt.Printf("  [矿工费 Fee]: 0.00000000 BTC (区块总奖励+手续费收入: %s BTC)\n", totalOut.StringFixed(8))
 				} else {
-					fee := totalIn - totalOut
-					if fee < 0 {
-						fee = 0
+					fee := totalIn.Sub(totalOut)
+					if fee.IsNegative() {
+						fee = decimal.Zero
 					}
-					fmt.Printf("  [矿工费 Fee]: %.8f BTC\n", fee)
+					fmt.Printf("  [矿工费 Fee]: %s BTC\n", fee.StringFixed(8))
 				}
 			}
 			fmt.Printf("======================================================\n")

@@ -13,8 +13,11 @@ import (
 	"github.com/mazezen/bitcoin-go/generating"
 	"github.com/mazezen/bitcoin-go/transaction"
 	"github.com/mazezen/bitcoin-go/wallet"
+
+	"github.com/shopspring/decimal"
 )
 
+// go:generate go test -v -run TestEndToEndTxMonitor
 // TestEndToEndTxMonitor 端到端全自动测试：
 // 后台实时监听 ZMQ (未确认交易 + 已确认区块) -> 前台自动发交易并挖块确认
 func TestEndToEndTxMonitor(t *testing.T) {
@@ -190,7 +193,8 @@ func printTxDetail(txid string) {
 		return
 	}
 
-	var totalIn, totalOut float64
+	totalIn := decimal.Zero
+	totalOut := decimal.Zero
 	isCoinbase := false
 
 	fmt.Println("   [转出方 From]:")
@@ -203,22 +207,22 @@ func printTxDetail(txid string) {
 		prevTx, err := transaction.GetRawTransaction(vin.Txid, true)
 		if err == nil && int(vin.Vout) < len(prevTx.Vout) {
 			prevOut := prevTx.Vout[vin.Vout]
-			totalIn += prevOut.Value
-			fmt.Printf("     -> 地址: %v | 金额: %.8f BTC\n", prevOut.ScriptPubKey.ExtractAddresses(), prevOut.Value)
+			totalIn = totalIn.Add(prevOut.Value)
+			fmt.Printf("     -> 地址: %v | 金额: %s BTC\n", prevOut.ScriptPubKey.ExtractAddresses(), prevOut.Value.StringFixed(8))
 		}
 	}
 
 	fmt.Println("   [转入方 To]:")
 	for _, vout := range tx.Vout {
-		totalOut += vout.Value
+		totalOut = totalOut.Add(vout.Value)
 		if vout.ScriptPubKey.Type == "nulldata" {
 			continue
 		}
-		fmt.Printf("     -> 地址: %v | 金额: %.8f BTC\n", vout.ScriptPubKey.ExtractAddresses(), vout.Value)
+		fmt.Printf("     -> 地址: %v | 金额: %s BTC\n", vout.ScriptPubKey.ExtractAddresses(), vout.Value.StringFixed(8))
 	}
 
 	if !isCoinbase {
-		fmt.Printf("   [矿工费 Fee]: %.8f BTC\n", totalIn-totalOut)
+		fmt.Printf("   [矿工费 Fee]: %s BTC\n", totalIn.Sub(totalOut).StringFixed(8))
 	}
 }
 

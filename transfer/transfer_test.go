@@ -2,7 +2,6 @@ package transfer
 
 import (
 	"fmt"
-	"math"
 	"strings"
 	"testing"
 
@@ -10,10 +9,12 @@ import (
 	"github.com/mazezen/bitcoin-go/generating"
 	"github.com/mazezen/bitcoin-go/transaction"
 	"github.com/mazezen/bitcoin-go/wallet"
+
+	"github.com/shopspring/decimal"
 )
 
-func roundBTC(val float64) float64 {
-	return math.Round(val*1e8) / 1e8
+func roundBTC(val decimal.Decimal) decimal.Decimal {
+	return val.Round(8)
 }
 
 // TestRawTransactionFullFlow 完整演示：选币 -> 构建原始交易 -> 签名 -> 广播 -> 挖块确认
@@ -45,23 +46,23 @@ func TestRawTransactionFullFlow(t *testing.T) {
 	}
 
 	var picked *utxoItem
-	sendAmount := 2.0
-	feeAmount := 0.0001
+	sendAmount := decimal.NewFromFloat(2.0)
+	feeAmount := decimal.NewFromFloat(0.0001)
 	for i := range utxos {
-		if utxos[i].Spendable && utxos[i].Amount >= (sendAmount+feeAmount) {
+		if utxos[i].Spendable && utxos[i].Amount.GreaterThanOrEqual(sendAmount.Add(feeAmount)) {
 			picked = utxos[i]
 			break
 		}
 	}
 	if picked == nil {
-		t.Fatalf("未找到满足 %.4f BTC 的可用 UTXO", sendAmount+feeAmount)
+		t.Fatalf("未找到满足 %s BTC 的可用 UTXO", sendAmount.Add(feeAmount).StringFixed(4))
 	}
-	fmt.Printf("1. [选币成功] TxID=%s, Vout=%d, 金额=%.8f BTC\n", picked.Txid, picked.Vout, picked.Amount)
+	fmt.Printf("1. [选币成功] TxID=%s, Vout=%d, 金额=%s BTC\n", picked.Txid, picked.Vout, picked.Amount.StringFixed(8))
 
 	// 4. 构建原始交易 (createrawtransaction)
 	toAddr, _ := wallet.GetNewAddress("", "")
 	changeAddr, _ := wallet.GetNewAddress("", "")
-	changeAmount := roundBTC(picked.Amount - sendAmount - feeAmount)
+	changeAmount := roundBTC(picked.Amount.Sub(sendAmount).Sub(feeAmount))
 
 	inputs := []TxInput{
 		{
@@ -69,7 +70,7 @@ func TestRawTransactionFullFlow(t *testing.T) {
 			Vout: picked.Vout,
 		},
 	}
-	outputs := map[string]float64{
+	outputs := map[string]decimal.Decimal{
 		toAddr:     sendAmount,
 		changeAddr: changeAmount,
 	}

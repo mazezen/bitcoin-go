@@ -105,7 +105,7 @@ func TestCreateWallet(t *testing.T) {
 	if err != nil {
 		t.Fatalf("查询余额失败: %v\n", err)
 	}
-	fmt.Printf("查询余额成功: %.8f\n", balance)
+	fmt.Printf("查询余额成功: %s\n", balance.StringFixed(8))
 	fmt.Println("=================================================")
 
 	// 5. 生成一个接收交易的地址

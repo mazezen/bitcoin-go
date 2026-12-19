@@ -1,26 +1,28 @@
 package respond
 
+import "github.com/shopspring/decimal"
+
 // GetBlockVerboseTxResult 对应 getblock <blockhash> 1 的完整返回结构
 type GetBlockVerbose1TxResult struct {
-	Hash          string   `json:"hash"`
-	Confirmations int64    `json:"confirmations"`
-	Size          int32    `json:"size"`
-	StrippedSize  int32    `json:"strippedsize"`
-	Weight        int32    `json:"weight"`
-	Height        int64    `json:"height"`
-	Version       int32    `json:"version"`
-	VersionHex    string   `json:"versionHex"`
-	MerkleRoot    string   `json:"merkleroot"`
-	Tx            []string `json:"tx"` // verbosity=1 时为Txid数组
-	Time          int64    `json:"time"`
-	MedianTime    int64    `json:"mediantime"`
-	Nonce         uint32   `json:"nonce"`
-	Bits          string   `json:"bits"`
-	Difficulty    float64  `json:"difficulty"`
-	Chainwork     string   `json:"chainwork"`
-	NTx           int32    `json:"nTx"`
-	PreviousHash  string   `json:"previousblockhash,omitempty"`
-	NextHash      string   `json:"nextblockhash,omitempty"`
+	Hash          string          `json:"hash"`
+	Confirmations int64           `json:"confirmations"`
+	Size          int32           `json:"size"`
+	StrippedSize  int32           `json:"strippedsize"`
+	Weight        int32           `json:"weight"`
+	Height        int64           `json:"height"`
+	Version       int32           `json:"version"`
+	VersionHex    string          `json:"versionHex"`
+	MerkleRoot    string          `json:"merkleroot"`
+	Tx            []string        `json:"tx"` // verbosity=1 时为Txid数组
+	Time          int64           `json:"time"`
+	MedianTime    int64           `json:"mediantime"`
+	Nonce         uint32          `json:"nonce"`
+	Bits          string          `json:"bits"`
+	Difficulty    decimal.Decimal `json:"difficulty"`
+	Chainwork     string          `json:"chainwork"`
+	NTx           int32           `json:"nTx"`
+	PreviousHash  string          `json:"previousblockhash,omitempty"`
+	NextHash      string          `json:"nextblockhash,omitempty"`
 }
 
 // GetBlockVerboseTxResult 对应 getblock <blockhash> 2 的完整返回结构
@@ -39,7 +41,7 @@ type GetBlockVerbose2TxResult struct {
 	MedianTime    int64            `json:"mediantime"`
 	Nonce         uint32           `json:"nonce"`
 	Bits          string           `json:"bits"`
-	Difficulty    float64          `json:"difficulty"`
+	Difficulty    decimal.Decimal  `json:"difficulty"`
 	Chainwork     string           `json:"chainwork"`
 	NTx           int32            `json:"nTx"`
 	PreviousHash  string           `json:"previousblockhash,omitempty"`
@@ -48,17 +50,17 @@ type GetBlockVerbose2TxResult struct {
 
 // BlockTxResult 对应 tx 数组中的单个交易对象（等同于 getrawtransaction verbose=1，外加 fee）
 type BlockTxResult struct {
-	Hex      string   `json:"hex"`
-	Txid     string   `json:"txid"`
-	Hash     string   `json:"hash"`
-	Size     int32    `json:"size"`
-	Vsize    int32    `json:"vsize"`
-	Weight   int32    `json:"weight"`
-	Version  uint32   `json:"version"`
-	LockTime uint32   `json:"locktime"`
-	Vin      []Vin    `json:"vin"`
-	Vout     []Vout   `json:"vout"`
-	Fee      *float64 `json:"fee,omitempty"` // Bitcoin Core 22.0+ 新增，coinbase 交易或无 undo 数据时可能缺失
+	Hex      string           `json:"hex"`
+	Txid     string           `json:"txid"`
+	Hash     string           `json:"hash"`
+	Size     int32            `json:"size"`
+	Vsize    int32            `json:"vsize"`
+	Weight   int32            `json:"weight"`
+	Version  uint32           `json:"version"`
+	LockTime uint32           `json:"locktime"`
+	Vin      []Vin            `json:"vin"`
+	Vout     []Vout           `json:"vout"`
+	Fee      *decimal.Decimal `json:"fee,omitempty"` // Bitcoin Core 22.0+ 新增，coinbase 交易或无 undo 数据时可能缺失
 }
 
 // Vin 交易输入
@@ -74,10 +76,10 @@ type Vin struct {
 
 // PrevOut 仅在 verbosity=3 时附带的前置输出详情
 type PrevOut struct {
-	Generated    bool         `json:"generated"`
-	Height       int64        `json:"height"`
-	Value        float64      `json:"value"`
-	ScriptPubKey ScriptPubKey `json:"scriptPubKey"`
+	Generated    bool            `json:"generated"`
+	Height       int64           `json:"height"`
+	Value        decimal.Decimal `json:"value"`
+	ScriptPubKey ScriptPubKey    `json:"scriptPubKey"`
 }
 
 // ScriptSig 解锁脚本
@@ -88,9 +90,9 @@ type ScriptSig struct {
 
 // Vout 交易输出
 type Vout struct {
-	Value        float64      `json:"value"`
-	N            uint32       `json:"n"`
-	ScriptPubKey ScriptPubKey `json:"scriptPubKey"`
+	Value        decimal.Decimal `json:"value"`
+	N            uint32          `json:"n"`
+	ScriptPubKey ScriptPubKey    `json:"scriptPubKey"`
 }
 
 // ScriptPubKey 锁定脚本
