@@ -7,7 +7,7 @@
 
 
 ### 开始编写 RPC 代码
-调用的 RPC 接口列表,请查看 <a href="./functions.md">funtions.md</a>
+调用的 RPC 接口列表,请查看 <a href="./functions.md">functions.md</a>
 
 
 ### 监听交易
@@ -22,3 +22,5 @@
 | Blockstream    | 开源、轻量、支持 Tor 与无追踪    | 注重隐私和协议层细节核对         | https://blockstream.info/              |
 | Mempool.space  | 内存池可视化、费率估算、区块预测 | 看待确认排队、算手续费（sat/vB） | https://mempool.space/zh/              |
 
+
+通过调用Bitcoin Core RPC接口,实现与比特链进行交互, 开发类似 `钱包与资金网关` 或 `数据索引与链上分析`等项目. 
