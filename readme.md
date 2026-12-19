@@ -6,12 +6,16 @@
 开始前准备,请看<a href="./pre_readme.md">准备工作</a>
 
 
-### 开始编写 RPC 代码
+### 编写 RPC 代码
 调用的 RPC 接口列表,请查看 <a href="./functions.md">functions.md</a>
 
 
 ### 监听交易
 > 监听未确认交易 和 已确认交易.查阅 <a href="./monitor.md">monitor.md</a>
+
+### 交易广播
+> 选币 -> 构建原始交易 -> 签名 -> 广播 -> 挖块确认. 查阅 <a href="./transfer.md">transfer.md</a>
+
 
 ### 区块浏览器
 
